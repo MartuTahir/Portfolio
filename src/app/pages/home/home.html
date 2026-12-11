@@ -1,0 +1,106 @@
+<a class="skip-link" href="#story">Saltar al contenido</a>
+<header class="bar">
+  <a class="logo" href="#ch-0" (click)="$event.preventDefault(); go(0)"><span>&lt;</span>Portfolio<span>/&gt;</span></a>
+  <nav class="chap" aria-label="Etapas del revelado">
+    @for (c of chapters; track c; let i = $index) {
+      <button type="button" [attr.aria-current]="chapter() === i ? 'step' : 'false'" (click)="go(i)">{{ c }}</button>
+    }
+  </nav>
+  <div class="tools">
+    <button type="button" class="btn solid" (click)="go(3)">Ir a la sala</button>
+    <button type="button" class="btn" (click)="toggleTheme()"><i></i><span>{{ dark() ? 'Luz blanca' : 'Luz de seguridad' }}</span></button>
+    <button type="button" class="btn" [disabled]="!webgl()" (click)="setFlat(!flat())">
+      {{ flat() ? 'Ver en 3D' : 'Ver sin 3D' }}
+    </button>
+  </div>
+</header>
+<canvas #stage class="stage-3d" aria-hidden="true"></canvas>
+<div class="lbls" aria-hidden="true">
+  @for (p of projects; track p.title; let i = $index) {
+    <button #label type="button" class="lb" [class.on]="cur() === i" tabindex="-1" (click)="select(i)">{{ p.title }}</button>
+  }
+</div>
+
+<main id="story" tabindex="-1">
+  <section class="ch" id="ch-0">
+    <div class="panel">
+      <div class="mono">EXP. 2022 → HOY · {{ profile.location.toUpperCase() }}</div>
+      <h1>Martina<br />Tahir</h1>
+      <p><b>{{ profile.role }}.</b> {{ profile.summary }}</p>
+      <div class="row">
+        <button type="button" class="btn solid" (click)="go(3)">Ver revelados →</button>
+        <button type="button" class="btn" (click)="go(1)">Proceso ↓</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="ch-1" aria-label="Proceso">
+    @for (r of revisions; track r.title; let k = $index) {
+      <div class="stage" [class.lit]="lit()[k]">
+        <div class="panel">
+          <div class="mono">ETAPA {{ k + 1 }} DE {{ revisions.length }} · <span class="code">{{ r.stage }}</span> · {{ r.period }}</div>
+          <h2>{{ r.title }}</h2>
+          <p><b>{{ r.place }}.</b> {{ r.change }}</p>
+        </div>
+      </div>
+    }
+  </section>
+
+  <section class="ch" id="ch-2">
+    <div class="panel">
+      <div class="mono">DEL CUARTO OSCURO A LA SALA</div>
+      <h2>Sobre mí</h2>
+      <p>Soy <b>Martina Tahir</b>, técnica en Informática, estudiante y desarrolladora web apasionada por crear experiencias web únicas y funcionales.</p>
+      <p>Me especializo en <b>React</b> (migrando a <b>Angular</b>) y sigo aprendiendo <b>C#</b> y desarrollo backend.</p>
+      <p class="mono">Pasá a la sala de proyectos.</p>
+    </div>
+  </section>
+
+  <section class="ch" id="ch-3">
+    <div class="panel">
+      <div class="mono">SALA DE PROYECTOS · {{ projects.length }} OBRAS</div>
+      <h2>Sala de proyectos</h2>
+      <p>Caminá la sala con el scroll o las flechas. Tocá una obra para acercarte.</p>
+      <div class="nav3">
+        <span class="mono" aria-live="polite">OBRA {{ nn(cur()) }} DE {{ nn(projects.length - 1) }}</span>
+        <button type="button" aria-label="Obra anterior" [disabled]="cur() <= 0" (click)="select(cur() - 1)">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M17 10H4m5-5-5 5 5 5" /></svg>
+        </button>
+        <button type="button" aria-label="Obra siguiente" [disabled]="cur() >= projects.length - 1" (click)="select(cur() + 1)">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5" /></svg>
+        </button>
+      </div>
+      <div class="plac">
+        <div class="mono">N.º {{ nn(cur()) }} · {{ kindLabel[work().category].toUpperCase() }}</div>
+        <h3>{{ work().title }}</h3>
+        <p>{{ work().description }}</p>
+        <div class="stk">TÉCNICA · {{ work().tags.join(' · ') }}</div>
+        <div class="acts">
+          @if (work().demo; as demo) {
+            <a class="solid" [href]="demo" target="_blank" rel="noopener">Ver demo ↗</a>
+          }
+          <a [href]="work().github" target="_blank" rel="noopener">Repositorio ↗</a>
+        </div>
+      </div>
+      <div class="chips" role="group" aria-label="Obras">
+        @for (p of projects; track p.title; let i = $index) {
+          <button type="button" [attr.aria-pressed]="cur() === i" (click)="select(i)">{{ p.title }}</button>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="ch" id="ch-4">
+    <div class="panel">
+      <div class="mono">N.º {{ nn(projects.length) }} · PRÓXIMO REVELADO</div>
+      <h2>Contacto</h2>
+      <p>¿Hay lugar en tu equipo? La próxima exposición puede ser la tuya.</p>
+      <p class="mail"><a [href]="'mailto:' + profile.email">{{ profile.email }}</a></p>
+      <p>
+        <a [href]="profile.github" target="_blank" rel="noopener">GitHub</a> ·
+        <a [href]="profile.linkedin" target="_blank" rel="noopener">LinkedIn</a>
+      </p>
+    </div>
+  </section>
+</main>
+<p class="foot">© 2026 {{ profile.name }}</p>
