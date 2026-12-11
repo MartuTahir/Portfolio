@@ -14,7 +14,7 @@
     </button>
   </div>
 </header>
-<canvas #stage class="stage-3d" aria-hidden="true"></canvas>
+<canvas #stage class="stage-3d" aria-hidden="true" (pointerdown)="swipeStart($event)" (pointerup)="swipeEnd($event)"></canvas>
 <div class="lbls" aria-hidden="true">
   @for (p of projects; track p.title; let i = $index) {
     <button #label type="button" class="lb" [class.on]="cur() === i" tabindex="-1" (click)="select(i)">{{ p.title }}</button>
@@ -24,7 +24,7 @@
 <main id="story" tabindex="-1">
   <section class="ch" id="ch-0">
     <div class="panel">
-      <div class="mono">EXP. 2022 → HOY · {{ profile.location.toUpperCase() }}</div>
+      <div class="mono">EXP. 2021 → HOY · {{ profile.location.toUpperCase() }}</div>
       <h1>Martina<br />Tahir</h1>
       <p><b>{{ profile.role }}.</b> {{ profile.summary }}</p>
       <div class="row">
@@ -47,12 +47,25 @@
   </section>
 
   <section class="ch" id="ch-2">
-    <div class="panel">
-      <div class="mono">DEL CUARTO OSCURO A LA SALA</div>
-      <h2>Sobre mí</h2>
-      <p>Soy <b>Martina Tahir</b>, técnica en Informática, estudiante y desarrolladora web apasionada por crear experiencias web únicas y funcionales.</p>
-      <p>Me especializo en <b>React</b> (migrando a <b>Angular</b>) y sigo aprendiendo <b>C#</b> y desarrollo backend.</p>
-      <p class="mono">Pasá a la sala de proyectos.</p>
+    <div class="panel sheet">
+      <div class="mono">HOJA DE CONTACTOS</div>
+      <h2>Habilidades</h2>
+      <ol class="contacts">
+        @for (s of skills; track s.group; let i = $index) {
+          <li>
+            <h3 class="mono"><span>{{ nn(i) }}</span> {{ s.group.toUpperCase() }}</h3>
+            <ul class="tags">
+              @for (t of s.items; track t) {
+                <li>{{ t }}</li>
+              }
+            </ul>
+          </li>
+        }
+      </ol>
+      <div class="strip mono">
+        <p><span>BLANDAS</span> {{ softSkills.join(' · ') }}</p>
+        <p><span>IDIOMAS</span> {{ languages }}</p>
+      </div>
     </div>
   </section>
 
@@ -60,7 +73,7 @@
     <div class="panel">
       <div class="mono">SALA DE PROYECTOS · {{ projects.length }} OBRAS</div>
       <h2>Sala de proyectos</h2>
-      <p>Caminá la sala con el scroll o las flechas. Tocá una obra para acercarte.</p>
+      <p>Pasá de obra con las flechas (o ← → del teclado), deslizando o tocando una obra.</p>
       <div class="nav3">
         <span class="mono" aria-live="polite">OBRA {{ nn(cur()) }} DE {{ nn(projects.length - 1) }}</span>
         <button type="button" aria-label="Obra anterior" [disabled]="cur() <= 0" (click)="select(cur() - 1)">
@@ -75,11 +88,21 @@
         <h3>{{ work().title }}</h3>
         <p>{{ work().description }}</p>
         <div class="stk">TÉCNICA · {{ work().tags.join(' · ') }}</div>
+        @if (work().repos; as repos) {
+          <div class="stk repos">
+            CÓDIGO ·
+            @for (r of repos; track r.url) {
+              <a [href]="r.url" target="_blank" rel="noopener" [attr.aria-label]="'Repositorio ' + r.label">{{ r.label }} ↗</a>
+            }
+          </div>
+        }
         <div class="acts">
           @if (work().demo; as demo) {
             <a class="solid" [href]="demo" target="_blank" rel="noopener">Ver demo ↗</a>
           }
-          <a [href]="work().github" target="_blank" rel="noopener">Repositorio ↗</a>
+          @if (work().github; as gh) {
+            <a [href]="gh" target="_blank" rel="noopener">Repositorio ↗</a>
+          }
         </div>
       </div>
       <div class="chips" role="group" aria-label="Obras">
@@ -98,6 +121,7 @@
       <p class="mail"><a [href]="'mailto:' + profile.email">{{ profile.email }}</a></p>
       <p>
         <a [href]="profile.github" target="_blank" rel="noopener">GitHub</a> ·
+        <a [href]="profile.githubAcademic" target="_blank" rel="noopener">GitHub académico</a> ·
         <a [href]="profile.linkedin" target="_blank" rel="noopener">LinkedIn</a>
       </p>
     </div>

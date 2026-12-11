@@ -14,7 +14,7 @@ const punctual = (i: number, ref: number, range: number) =>
 /** Live story state, written by the page and read every frame. */
 export interface Story {
   u: number;
-  sel: number;
+  /** The work the visitor is standing at in the gallery. */
   cur: number;
   dark: boolean;
   flat: boolean;
@@ -22,8 +22,6 @@ export interface Story {
 }
 
 export interface DarkroomHooks {
-  /** The work the camera stands at changed (or the selection was dropped). */
-  cur(i: number, sel: number): void;
   /** A work was clicked in the 3D view. */
   pick(i: number): void;
   /** A career print finished or reversed developing. */
@@ -32,8 +30,6 @@ export interface DarkroomHooks {
 
 export interface Darkroom {
   setTheme(dark: boolean): void;
-  /** Call after selecting a work: the camera walks there, then turns. */
-  walkTo(i: number): void;
   setLabels(els: HTMLElement[]): void;
   destroy(): void;
 }
@@ -44,15 +40,14 @@ const FM = "'Chivo Mono',monospace";
 const FB = "'Hanken Grotesk',sans-serif";
 const nn = (k: number) => String(k + 1).padStart(2, '0');
 
-// Layout of the world. Darkroom: x ±9, z 8..-34. Gallery: x ±6, z -34..-120.
+// Layout of the world. Darkroom: x ±9, z 8..-34. Gallery: x ±6, z -34 to its end wall (length grows with the works).
 export const ZS = (k: number) => -7 - k * 4.8;
 export const ZW = (k: number) => -44 - k * 9;
 const left = (k: number) => k % 2 === 0;
 const WX = (k: number) => (left(k) ? -5.94 : 5.94);
 export const W0 = -38;
-export const WL = 70;
-/** Fraction of the gallery chapter where the camera stands at work k. */
-export const fractionOf = (k: number) => Math.max(0, Math.min(0.97, (0.98 * (W0 - ZW(k))) / WL));
+/** Where the gallery's end wall stands for n works. */
+export const galleryEnd = (n: number) => ZW(n - 1) - 13;
 
 export function createDarkroom(
   canvas: HTMLCanvasElement,
@@ -142,12 +137,14 @@ export function createDarkroom(
   plane(7, 9, roomWall, -5.5, 4.5, -34);
   plane(7, 9, roomWall, 5.5, 4.5, -34);
   plane(4, 3, roomWall, 0, 7.5, -34);
-  /* gallery */
-  plane(12, 86, floorMat, 0, 0, -77, 0, -H);
-  plane(12, 86, ceilMat, 0, 8, -77, 0, H);
-  plane(86, 8, galWall, -6, 4, -77, H);
-  plane(86, 8, galWall, 6, 4, -77, -H);
-  plane(12, 8, galWall, 0, 4, -120);
+  /* gallery: as long as the works need */
+  const WE = galleryEnd(projects.length);
+  const GL = -34 - WE, GZ = (-34 + WE) / 2;
+  plane(12, GL, floorMat, 0, 0, GZ, 0, -H);
+  plane(12, GL, ceilMat, 0, 8, GZ, 0, H);
+  plane(GL, 8, galWall, -6, 4, GZ, H);
+  plane(GL, 8, galWall, 6, 4, GZ, -H);
+  plane(12, 8, galWall, 0, 4, WE);
 
   /* safelights */
   const glowTex = tex(128, 128, (g) => {
@@ -195,7 +192,7 @@ export function createDarkroom(
     plane(2.2, 1.7, liquidMat, x, 1.14, 0, 0, -H);
   }
   const STRIP_T = ['#1c1c1f', '#2e2e33', '#4a4a50', '#8e8e95', '#e4e4e6'];
-  const stripTex = tex(1100, 330, (g, w, h) => {
+  const stripTex = tex(1100, 550, (g, w, h) => {
     g.fillStyle = '#f4f2ee';
     g.fillRect(0, 0, w, h);
     const bw = (w - 40) / 5;
@@ -203,16 +200,16 @@ export function createDarkroom(
       g.fillStyle = c;
       g.fillRect(20 + k * bw, 20, bw, h - 40);
       g.fillStyle = k < 3 ? '#f5f5f4' : '#0b0b0d';
-      g.font = `22px ${FM}`;
-      g.fillText(`${(k + 1) * 4}s`, 36 + k * bw, 58);
-      const nm = k === 3 ? 'E-commerce' : projects[k].title;
-      fit(g, nm, bw - 32, 34, 500, FD);
+      g.font = `30px ${FM}`;
+      g.fillText(`${(k + 1) * 4}s`, 36 + k * bw, 70);
+      const nm = projects[k].short;
+      fit(g, nm, bw - 32, 48, 500, FD);
       g.fillText(nm, 36 + k * bw, h - 44);
     });
   });
-  plane(2.1, 0.63, paperMat, -1.4, 1.075, 0, 0, -H).rotation.z = 0.06;
+  plane(2.1, 1.05, paperMat, -1.4, 1.075, 0, 0, -H).rotation.z = 0.06;
   const stripMat = std({ map: stripTex, transparent: true, opacity: 0, roughness: 0.8 });
-  plane(2.1, 0.63, stripMat, -1.4, 1.08, 0, 0, -H).rotation.z = 0.06;
+  plane(2.1, 1.05, stripMat, -1.4, 1.08, 0, 0, -H).rotation.z = 0.06;
   plane(1.6, 1.1, paperMat, -3.9, 1.075, 0.05, 0, -H).rotation.z = -0.1;
   const tag = (txt: string, x: number) => {
     const t = tex(360, 80, (g, w, h) => {
@@ -290,6 +287,7 @@ export function createDarkroom(
     return s;
   };
   const hitMat = new THREE.MeshBasicMaterial({ visible: false });
+  const loader = new THREE.TextureLoader();
   const works = projects.map((p, k) => {
     const g = new THREE.Group();
     g.position.set(WX(k), 3.4, ZW(k));
@@ -309,7 +307,29 @@ export function createDarkroom(
       c.font = `20px ${FM}`;
       c.fillText(`captura · ${nn(k)}`, 18, h - 18);
     });
-    plane(1.96, 1.3, std({ map: art, roughness: 0.7 }), 0, 0.04, 0.114, 0, 0, g);
+    const artMat = std({ map: art, roughness: 0.7 });
+    const artMesh = plane(1.96, 1.3, artMat, 0, 0.04, 0.114, 0, 0, g);
+    // Real captures replace the placeholder print. Panoramic ones fill the mat's width.
+    const show = (t: THREE.Texture, w: number, h: number) => {
+      artMat.map = t;
+      artMat.needsUpdate = true;
+      const a = w / h;
+      if (a > 1.6) artMesh.scale.set(2.24 / 1.96, 2.24 / a / 1.3, 1);
+    };
+    if (p.shot) loader.load(p.shot, (t) => {
+      textures.push(t);
+      if (!(artMat.map instanceof THREE.VideoTexture)) show(t, t.image.width, t.image.height);
+    });
+    let video: HTMLVideoElement | undefined;
+    if (p.video) {
+      const v = (video = document.createElement('video'));
+      Object.assign(v, { src: p.video, muted: true, loop: true, playsInline: true, preload: 'none' });
+      v.addEventListener('playing', () => {
+        const t = new THREE.VideoTexture(v);
+        textures.push(t);
+        show(t, v.videoWidth, v.videoHeight);
+      }, { once: true });
+    }
     const pt = tex(400, 120, (c, w) => {
       c.fillStyle = '#ededee';
       c.fillRect(0, 0, w, 120);
@@ -327,7 +347,7 @@ export function createDarkroom(
     top.position.set(0, 1.45, 0.1);
     g.add(top);
     scene.add(g);
-    return { hit, top, spot: spotOf(left(k) ? -2.4 : 2.4, ZW(k), WX(k), 3.4, ZW(k)) };
+    return { hit, top, video, spot: spotOf(left(k) ? -2.4 : 2.4, ZW(k), WX(k), 3.4, ZW(k)) };
   });
 
   /* end wall: the next exhibition */
@@ -344,11 +364,11 @@ export function createDarkroom(
     c.font = `26px ${FM}`;
     c.fillText('tahirmartinanicole@gmail.com', 60, h - 70);
   });
-  plane(5.8, 4.2, shadowMat, 0, 3.75, -119.99);
-  box(5.4, 3.6, 0.12, frameMat, 0, 3.9, -119.92);
-  plane(5, 3.2, matMat, 0, 3.9, -119.855);
-  plane(4.4, 2.6, std({ map: endTex, roughness: 0.7 }), 0, 3.9, -119.85);
-  const endSpot = spotOf(0, -113.5, 0, 3.9, -120);
+  plane(5.8, 4.2, shadowMat, 0, 3.75, WE + 0.01);
+  box(5.4, 3.6, 0.12, frameMat, 0, 3.9, WE + 0.08);
+  plane(5, 3.2, matMat, 0, 3.9, WE + 0.145);
+  plane(4.4, 2.6, std({ map: endTex, roughness: 0.7 }), 0, 3.9, WE + 0.15);
+  const endSpot = spotOf(0, WE + 6.5, 0, 3.9, WE);
 
   /* labels: HTML buttons projected over each work */
   let labels: HTMLElement[] = [];
@@ -431,13 +451,12 @@ export function createDarkroom(
   const HERO = { p: V(1.9, 4.1, 3.9), l: V(-1.5, 1.05, -0.1) };
   const SV = (z: number) => ({ p: V(-0.8, 4.5, z + 2.2), l: V(6.75, 4.6, z - 0.6) });
   const DOOR = { p: V(0, 3, W0), l: V(0, 2.8, W0 - 30) };
-  const END = { p: V(0, 3.6, -113), l: V(0, 3.75, -120) };
-  const WALK_END_P = V(0, 3, W0 - WL), WALK_END_L = V(0, 2.8, W0 - WL - 30);
+  const END = { p: V(0, 3.6, WE + 7), l: V(0, 3.75, WE) };
   const tP = V(0, 0, 0), tL = V(0, 0, 0), camP = HERO.p.clone(), camL = HERO.l.clone(), fP = V(0, 0, 0), fL = V(0, 0, 0);
-  let focusW = 0, camIdx = -1, walkZ = W0, arrived = false, fk = 0;
+  // gz: where the visitor stands in the gallery. It walks to the current work, not to the scroll.
+  let focusW = 0, camIdx = -1, gz = W0, fk = 0;
   const target = (u: number) => {
     camIdx = -1;
-    walkZ = W0;
     if (u < 1) {
       const f = ease(clamp((u - 0.62) / 0.38)), s = SV(ZS(0));
       tP.lerpVectors(HERO.p, s.p, f);
@@ -453,17 +472,15 @@ export function createDarkroom(
       const f = ease(clamp((u - 2) / 0.9)), s = SV(ZS(last));
       tP.lerpVectors(s.p, DOOR.p, f);
       tL.lerpVectors(s.l, DOOR.l, f);
-    } else if (u < 4) {
-      camIdx = last;
-      walkZ = W0 - clamp((u - 3) / 0.98) * WL;
-      tP.set(0, 3, walkZ);
-      tL.set(0, 2.8, walkZ - 30);
     } else {
       camIdx = last;
-      walkZ = W0 - WL;
-      const f = ease(clamp((u - 4) / 0.35));
-      tP.lerpVectors(WALK_END_P, END.p, f);
-      tL.lerpVectors(WALK_END_L, END.l, f);
+      tP.set(0, 3, gz);
+      tL.set(0, 2.8, gz - 30);
+      if (u >= 4) {
+        const f = ease(clamp((u - 4) / 0.35));
+        tP.lerp(END.p, f);
+        tL.lerp(END.l, f);
+      }
     }
   };
 
@@ -472,24 +489,19 @@ export function createDarkroom(
   let raf = 0;
   const loop = () => {
     raf = requestAnimationFrame(loop);
-    const dt = Math.min(clock.getDelta(), 0.05), T = clock.elapsedTime;
-    if (story.flat) return;
-    const reduce = story.reduce;
-    target(story.u);
-    if (inSala()) {
-      const near = Math.max(0, Math.min(works.length - 1, Math.round((-44 - walkZ) / 9)));
-      if (story.sel >= 0) {
-        const d = Math.abs(ZW(story.sel) - walkZ);
-        if (d < 1.2) arrived = true;
-        if (arrived && d > 4.5) story.sel = -1;
-      }
-      const nc = story.sel >= 0 ? story.sel : near;
-      if (nc !== story.cur) hooks.cur(nc, story.sel);
+    // Easing is exponential, so a large step stays stable: slow machines still arrive on time.
+    const dt = Math.min(clock.getDelta(), 0.25), T = clock.elapsedTime;
+    if (story.flat) {
+      works.forEach((w) => w.video?.pause());
+      return;
     }
-    // Phones: side-on works are too small from mid-corridor, so always face the current one.
-    const narrow = innerWidth <= 760;
-    if (narrow && story.sel < 0) fk = story.cur;
-    const face = inSala() && ((story.sel >= 0 && arrived) || narrow);
+    const reduce = story.reduce;
+    // Walk the corridor to the current work, then turn to face it. Leaving, walk back to the door.
+    const goal = story.u < 3 ? W0 : story.u < 4 ? ZW(story.cur) : gz;
+    gz += (goal - gz) * (1 - Math.exp(-dt * (reduce ? 20 : 2.4)));
+    target(story.u);
+    if (focusW < 0.05) fk = story.cur;
+    const face = inSala() && fk === story.cur && Math.abs(gz - ZW(fk)) < 1.5;
     focusW += ((face ? 1 : 0) - focusW) * (1 - Math.exp(-dt * (reduce ? 20 : 2.6)));
     if (focusW > 0.001) {
       fL.set(WX(fk), 3.35, ZW(fk));
@@ -515,27 +527,34 @@ export function createDarkroom(
     /* spotlights: dim until you stand in front of the work */
     const sala = story.u >= 2.5, light = story.dark ? 1 : 0.7;
     works.forEach((w, i) => {
-      const near = sala && Math.abs(ZW(i) - walkZ) < 7;
+      const near = sala && Math.abs(ZW(i) - gz) < 7;
       const tI = !sala ? 0 : (i === story.cur && inSala() ? 2.4 : near ? 1.8 : 1.3) * light * SPOT;
       w.spot.intensity += (tI - w.spot.intensity) * (1 - Math.exp(-dt * 4));
     });
-    endSpot.intensity += ((story.u >= 3.6 ? 2.4 : 0) * light * END_SPOT - endSpot.intensity) * (1 - Math.exp(-dt * 3));
-    labels.forEach((el, i) => place(el, works[i].top, inSala() && Math.abs(ZW(i) - walkZ) < 16));
+    endSpot.intensity += ((story.u >= 3.9 ? 2.4 : 0) * light * END_SPOT - endSpot.intensity) * (1 - Math.exp(-dt * 3));
+    // Videos only play while you stand near their work.
+    works.forEach((w, i) => {
+      if (!w.video) return;
+      const on = inSala() && !reduce && Math.abs(ZW(i) - gz) < 12;
+      if (on && w.video.paused) w.video.play().catch(() => {});
+      else if (!on && !w.video.paused) w.video.pause();
+    });
+    labels.forEach((el, i) => place(el, works[i].top, inSala() && Math.abs(ZW(i) - gz) < 16));
     renderer.render(scene, cam);
   };
   raf = requestAnimationFrame(loop);
 
   return {
     setTheme,
-    walkTo(i) {
-      arrived = false;
-      if (i >= 0) fk = i;
-    },
     setLabels(els) {
       labels = els;
     },
     destroy() {
       cancelAnimationFrame(raf);
+      works.forEach((w) => {
+        w.video?.pause();
+        w.video?.removeAttribute('src');
+      });
       off.abort();
       scene.traverse((o) => {
         if (o instanceof THREE.Mesh || o instanceof THREE.Sprite) {

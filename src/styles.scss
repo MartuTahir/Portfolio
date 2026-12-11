@@ -40,7 +40,8 @@ main:focus { outline: none; }
   position: fixed; top: 0; left: 0; right: 0; z-index: 20;
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px;
   padding: 12px max(3vw, 16px);
-  background: linear-gradient(var(--bg), transparent);
+  /* Solid behind the logo and chapters, fading only below them, so panels never collide. */
+  background: linear-gradient(var(--bg) 70%, transparent);
 }
 .logo {
   font: 600 18px 'Bricolage Grotesque', sans-serif; text-decoration: none;
@@ -83,14 +84,44 @@ main { position: relative; z-index: 10; pointer-events: none; }
 }
 .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 #ch-1 { display: block; padding: 0; }
+#ch-2 { flex-direction: column; align-items: flex-start; justify-content: center; gap: 24px; }
+/* Skills as a contact sheet: one frame per group, numbered like film, tags instead of comma lists. */
+#ch-2 .sheet { width: min(1120px, 100%); }
+.contacts {
+  display: grid; grid-template-columns: repeat(3, 1fr); margin: 4px 0 14px; padding: 0; list-style: none;
+  border-top: 1px solid var(--line); border-left: 1px solid var(--line);
+  > li { padding: 12px 14px 14px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  h3 { margin: 0 0 10px; color: var(--ink); font-weight: 400; }
+  h3 span { color: var(--acc); margin-right: 6px; }
+}
+.tags {
+  display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none;
+  li { padding: 3px 8px; border: 1px solid var(--line); border-radius: 4px; font-size: 14px; }
+}
+.strip {
+  display: flex; flex-wrap: wrap; gap: 6px 28px;
+  p { margin: 0; color: var(--ink); }
+  span { color: var(--mut); margin-right: 8px; }
+}
+@media (max-width: 1100px) { .contacts { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 760px) { .contacts { grid-template-columns: 1fr; } }
 .stage {
   min-height: 80svh; display: flex; align-items: center; padding: 72px max(5vw, 16px) 0;
   .panel { transition: border-color 0.6s; }
   &.lit .panel { border-top-color: var(--acc); }
   .code { color: var(--acc); }
 }
-#ch-3 { min-height: 220svh; align-items: flex-start; }
-#ch-3 .panel { position: sticky; top: 88px; max-height: calc(100svh - 104px); overflow-y: auto; }
+/* The gallery is a stop, not a scroll: one screen, works change with the arrows. */
+#ch-3 { min-height: 100svh; }
+#ch-3 .panel { max-height: calc(100svh - 120px); overflow-y: auto; }
+/* Short screens: the arrows and the labels on the works already do what the chips do. */
+@media (max-height: 899px) and (min-width: 761px) {
+  #ch-3 .chips { display: none; }
+}
+/* Very short screens: the eyebrow already names the room; keep the h2 for screen readers only. */
+@media (max-height: 760px) and (min-width: 761px) {
+  #ch-3 h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 .nav3 {
   display: flex; align-items: center; gap: 8px; margin: 0 0 12px;
   .mono { margin-right: auto; }
@@ -108,6 +139,8 @@ main { position: relative; z-index: 10; pointer-events: none; }
   h3 { margin: 4px 0 6px; font: 500 24px/1.1 'Bricolage Grotesque', sans-serif; letter-spacing: -0.02em; }
   p { margin: 0 0 8px; color: #2c2c31; font-size: 15px; }
   .stk { font: 12px 'Chivo Mono', monospace; color: #2c2c31; }
+  .repos { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; margin-top: 6px; }
+  .repos a { display: inline-flex; align-items: center; min-height: 28px; color: #0b0b0d; text-underline-offset: 3px; }
   .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   .acts a {
     display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px;
@@ -129,7 +162,7 @@ body.flat {
   .stage-3d, .lbls { display: none; }
   .ch, .stage { min-height: auto; padding-block: 40px; }
   #ch-3 { min-height: auto; }
-  #ch-3 .panel { position: static; max-height: none; }
+  #ch-3 .panel { max-height: none; }
   .bar { background: var(--bg); }
   main { padding-top: 64px; }
 }
@@ -137,10 +170,12 @@ body.flat {
   .chap { order: 3; width: 100%; margin: 0; overflow-x: auto; scrollbar-width: none; }
   .chap button { flex: none; }
   .ch, .stage { align-items: flex-end; padding-bottom: 20px; }
+  #ch-2 { align-items: stretch; justify-content: flex-end; }
   .ch { padding-top: 150px; }
   .panel { padding: 18px; }
   html { scroll-padding-top: 170px; }
-  #ch-3 .panel { position: sticky; top: auto; bottom: 12px; margin-top: 60svh; max-height: calc(100svh - 170px); }
+  #ch-3 { padding-top: 46svh; }
+  #ch-3 .panel { max-height: none; overflow: visible; }
   #ch-3 .chips { display: none; }
   .lbls { display: none; }
   .tools .btn.solid { display: none; }

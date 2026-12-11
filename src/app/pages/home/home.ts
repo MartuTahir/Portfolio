@@ -9,22 +9,29 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
-import { kindLabel, profile, projects, revisions } from '../../data/portfolio.data';
-import { Darkroom, Story, createDarkroom, fractionOf } from './darkroom';
+import { kindLabel, languages, profile, projects, revisions, skills, softSkills } from '../../data/portfolio.data';
+import { Darkroom, Story, createDarkroom } from './darkroom';
 import { progressAt } from './scroll';
 
-const CHAPTERS = ['Cuarto oscuro', 'Proceso', 'Sobre mí', 'Sala', 'Contacto'];
+const CHAPTERS = ['Cuarto oscuro', 'Proceso', 'Habilidades', 'Sala', 'Contacto'];
 
 @Component({
   selector: 'app-home',
   templateUrl: './home.html',
-  host: { '(window:scroll)': 'readScroll()', '(window:resize)': 'readScroll()' },
+  host: {
+    '(window:scroll)': 'readScroll()',
+    '(window:resize)': 'readScroll()',
+    '(window:keydown)': 'onKey($event)',
+  },
 })
 export class Home {
   protected readonly profile = profile;
   protected readonly projects = projects;
   protected readonly revisions = revisions;
   protected readonly kindLabel = kindLabel;
+  protected readonly skills = skills;
+  protected readonly softSkills = softSkills;
+  protected readonly languages = languages;
   protected readonly chapters = CHAPTERS;
   protected readonly nn = (k: number) => String(k + 1).padStart(2, '0');
 
@@ -40,13 +47,16 @@ export class Home {
   private readonly labels = viewChildren<ElementRef<HTMLElement>>('label');
   private readonly story: Story = {
     u: 0,
-    sel: -1,
     cur: 0,
     dark: this.dark(),
     flat: false,
     reduce: matchMedia('(prefers-reduced-motion: reduce)').matches,
   };
   private room: Darkroom | null = null;
+  private swipeX = 0;
+  private swipeY = 0;
+  private swipedAt = 0;
+  private settleTimer = 0;
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -57,12 +67,8 @@ export class Home {
       Promise.all(faces.map((f) => document.fonts.load(f))).catch(() => {}).then(() => {
         if (destroyRef.destroyed) return;
         this.room = createDarkroom(this.canvas().nativeElement, this.story, revisions, projects, {
-          cur: (i, sel) => {
-            this.story.cur = i;
-            this.story.sel = sel;
-            this.cur.set(i);
-          },
-          pick: (i) => this.select(i),
+          // A swipe ends in a click too; only a still tap picks a work.
+          pick: (i) => performance.now() - this.swipedAt > 400 && this.select(i),
           lit: (i, on) => this.lit.update((l) => l.map((v, k) => (k === i ? on : v))),
         });
         if (!this.room) {
@@ -77,6 +83,7 @@ export class Home {
     const onMotion = () => (this.story.reduce = motion.matches);
     motion.addEventListener('change', onMotion);
     destroyRef.onDestroy(() => {
+      clearTimeout(this.settleTimer);
       motion.removeEventListener('change', onMotion);
       this.room?.destroy();
     });
@@ -89,20 +96,51 @@ export class Home {
     });
     this.story.u = progressAt(scrollY + innerHeight * 0.6, secs);
     this.chapter.set(Math.min(CHAPTERS.length - 1, Math.floor(this.story.u)));
+    clearTimeout(this.settleTimer);
+    this.settleTimer = setTimeout(() => this.settle(), 180);
   }
 
-  protected go(i: number, f = i === 0 ? 0 : i === 3 ? 0.02 : 0.12) {
+  /** Scrolling stopped with the gallery half on screen: glide it into place, whole. */
+  private settle() {
+    if (this.story.flat) return;
+    const t = document.getElementById('ch-3')!.getBoundingClientRect().top;
+    if (Math.abs(t) > 4 && t > -innerHeight * 0.35 && t < innerHeight * 0.65) this.go(3);
+  }
+
+  protected go(i: number) {
     const s = document.getElementById(`ch-${i}`)!;
-    const y = s.offsetTop + s.offsetHeight * f - innerHeight * 0.6;
+    // The gallery is a stop: land with the whole room in view. Other chapters land a bit in.
+    const y = i === 3 ? s.offsetTop : s.offsetTop + s.offsetHeight * (i === 0 ? 0 : 0.12) - innerHeight * 0.6;
     scrollTo({ top: Math.max(0, y), behavior: this.story.reduce ? 'auto' : 'smooth' });
   }
 
+  /** Stand at work i: the camera walks the corridor to it and turns to face it. */
   protected select(i: number) {
-    this.story.sel = i;
-    this.story.cur = i;
-    this.cur.set(i);
-    this.room?.walkTo(i);
-    this.go(3, fractionOf(i));
+    const k = Math.max(0, Math.min(projects.length - 1, i));
+    this.story.cur = k;
+    this.cur.set(k);
+    if (this.chapter() !== 3) this.go(3);
+  }
+
+  protected onKey(e: KeyboardEvent) {
+    if (this.chapter() !== 3 || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target instanceof Element && e.target.closest('input, textarea, [contenteditable]')) return;
+    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    this.select(this.cur() + step);
+  }
+
+  protected swipeStart(e: PointerEvent) {
+    this.swipeX = e.clientX;
+    this.swipeY = e.clientY;
+  }
+
+  protected swipeEnd(e: PointerEvent) {
+    const dx = e.clientX - this.swipeX, dy = e.clientY - this.swipeY;
+    if (this.chapter() !== 3 || Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    this.swipedAt = performance.now();
+    this.select(this.cur() + (dx < 0 ? 1 : -1));
   }
 
   protected toggleTheme() {
