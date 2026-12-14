@@ -68,6 +68,7 @@ export class Home {
   private settleTimer = 0;
   private wheelAt = 0;
   private stepAt = 0;
+  private wheelAcc = 0;
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -177,20 +178,24 @@ export class Home {
    * Heading into it glides it into place; past the first or last work the page scrolls on.
    */
   private onWheel(e: WheelEvent) {
-    if (this.story.flat || e.ctrlKey || Math.abs(e.deltaY) < 4) return;
-    const panel = e.target instanceof Element ? e.target.closest('.panel') : null;
-    if (panel && panel.scrollHeight > panel.clientHeight) return; // a placard that scrolls keeps its wheel
+    // Firefox can report lines instead of pixels.
+    const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+    if (this.story.flat || e.ctrlKey || !dy) return;
+    const dir = Math.sign(dy);
+    const panel = e.target instanceof Element ? e.target.closest<HTMLElement>('.panel') : null;
+    // A placard that scrolls keeps the wheel until it reaches its end.
+    if (panel && (dir > 0 ? panel.scrollTop + panel.clientHeight < panel.scrollHeight - 1 : panel.scrollTop > 0)) return;
     const t = document.getElementById('ch-3')!.getBoundingClientRect().top;
     if (t < -innerHeight * 0.35 || t > innerHeight * 0.65) return;
-    const dir = Math.sign(e.deltaY);
     const now = performance.now();
-    // A new gesture after a pause, or a long one, earns one step; trackpad inertia doesn't.
-    const fresh = now - this.wheelAt > 250 || now - this.stepAt > 800;
+    // A pause starts a new gesture; inside one, steps are spaced so trackpad inertia doesn't skip works.
+    if (now - this.wheelAt > 250) this.wheelAcc = 0;
     this.wheelAt = now;
+    const ready = now - this.stepAt > 800;
     if (Math.abs(t) > 4) {
       if ((dir > 0) !== (t > 0)) return; // leaving the gallery
       e.preventDefault();
-      if (fresh) {
+      if (ready) {
         this.stepAt = now;
         this.go(3);
       }
@@ -198,13 +203,16 @@ export class Home {
     }
     const next = this.cur() + dir;
     if (next < 0 || next >= this.c().projects.length) {
-      if (now - this.stepAt < 800) e.preventDefault(); // don't let a step's inertia carry the page out
+      if (!ready) e.preventDefault(); // don't let a step's inertia carry the page out
       return;
     }
+    // Hold the page even for tiny trackpad deltas: letting them through nudges the gallery out of place.
     e.preventDefault();
-    if (fresh) {
+    this.wheelAcc += dy;
+    if (ready && Math.abs(this.wheelAcc) >= 40) {
       this.stepAt = now;
-      this.select(next);
+      this.select(this.cur() + Math.sign(this.wheelAcc));
+      this.wheelAcc = 0;
     }
   }
 
