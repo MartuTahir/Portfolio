@@ -1,0 +1,144 @@
+<a class="skip-link" href="#story">{{ t().skip }}</a>
+<header class="bar" [class.open]="menuOpen()">
+  <a class="logo" href="#ch-0" (click)="$event.preventDefault(); go(0)"><span>&lt;</span>Portfolio<span>/&gt;</span></a>
+  <button type="button" class="chap-toggle mono" aria-controls="chap" [attr.aria-expanded]="menuOpen()" (click)="menuOpen.set(!menuOpen())">
+    <span><b>{{ nn(chapter()) }}</b> · {{ t().chapters[chapter()] }}</span>
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      @if (menuOpen()) { <path d="M5 5l10 10M15 5 5 15" /> } @else { <path d="M3 6h14M3 10h14M3 14h14" /> }
+    </svg>
+    <span class="sr">{{ t().menu }}</span>
+  </button>
+  <nav id="chap" class="chap" [attr.aria-label]="t().chaptersLabel">
+    @for (c of t().chapters; track $index; let i = $index) {
+      <button type="button" [attr.aria-current]="chapter() === i ? 'step' : 'false'" (click)="go(i)"><span class="n">{{ nn(i) }}</span>{{ c }}</button>
+    }
+  </nav>
+  <div class="tools">
+    <div class="lang" role="group" [attr.aria-label]="t().lang">
+      <button type="button" lang="es" [attr.aria-pressed]="lang() === 'es'" (click)="setLang('es')">ES</button>
+      <button type="button" lang="en" [attr.aria-pressed]="lang() === 'en'" (click)="setLang('en')">EN</button>
+    </div>
+    <button type="button" class="btn theme" [attr.aria-label]="dark() ? t().themeToDay : t().themeToNight" (click)="toggleTheme()">
+      <i></i><span>{{ dark() ? t().themeToDay : t().themeToNight }}</span>
+    </button>
+  </div>
+</header>
+<canvas #stage class="stage-3d" aria-hidden="true" (pointerdown)="swipeStart($event)" (pointerup)="swipeEnd($event)"></canvas>
+<div class="lbls" aria-hidden="true">
+  @for (p of c().projects; track $index; let i = $index) {
+    <button #label type="button" class="lb" [class.on]="cur() === i" tabindex="-1" (click)="select(i)">{{ p.title }}</button>
+  }
+</div>
+
+<main id="story" tabindex="-1">
+  @if (!scrolled()) {
+    <div class="cue mono" aria-hidden="true"><span class="desk">{{ t().cueDesk }}</span><span class="touch">{{ t().cueTouch }}</span><i></i></div>
+  }
+  <section class="ch" id="ch-0">
+    <div class="panel">
+      <div class="mono">EXP. 2021 → {{ t().now }} · {{ c().profile.location.toUpperCase() }}</div>
+      <h1>Martina<br />Tahir</h1>
+      <p><b>{{ c().profile.role }}.</b> {{ c().profile.summary }}</p>
+      <div class="row">
+        <button type="button" class="btn solid" (click)="go(3)">{{ t().seeProjects }}</button>
+        <button type="button" class="btn" (click)="go(1)">{{ t().myProcess }}</button>
+      </div>
+      <a class="cv" [href]="t().cvFile" download>{{ t().cv }} ↓</a>
+    </div>
+  </section>
+
+  <section id="ch-1" [attr.aria-label]="t().chapters[1]">
+    @for (r of c().revisions; track $index; let k = $index) {
+      <div class="stage" [class.lit]="lit()[k]">
+        <div class="panel">
+          <div class="mono">{{ t().stage }} {{ k + 1 }} {{ t().of }} {{ c().revisions.length }} · <span class="code">{{ r.stage }}</span> · {{ r.period }}</div>
+          <h2>{{ r.title }}</h2>
+          <p><b>{{ r.place }}.</b> {{ r.change }}</p>
+        </div>
+      </div>
+    }
+  </section>
+
+  <section class="ch" id="ch-2">
+    <div class="panel sheet">
+      <div class="mono">{{ t().sheet }}</div>
+      <h2>{{ t().chapters[2] }}</h2>
+      <ol class="contacts">
+        @for (s of c().skills; track $index; let i = $index) {
+          <li>
+            <h3 class="mono"><span>{{ nn(i) }}</span> {{ s.group.toUpperCase() }}</h3>
+            <ul class="tags">
+              @for (t of s.items; track t) {
+                <li>{{ t }}</li>
+              }
+            </ul>
+          </li>
+        }
+      </ol>
+      <div class="strip mono">
+        <p><span>{{ t().soft }}</span> {{ c().softSkills.join(' · ') }}</p>
+        <p><span>{{ t().languages }}</span> {{ c().languages }}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ch" id="ch-3">
+    <div class="panel">
+      <div class="mono">{{ t().gallery }} · {{ c().projects.length }} {{ t().works }}</div>
+      <h2>{{ t().galleryTitle }}</h2>
+      <p>{{ t().galleryHint }}</p>
+      <div class="nav3">
+        <span class="mono" aria-live="polite">{{ t().work }} {{ nn(cur()) }} {{ t().of }} {{ nn(c().projects.length - 1) }}</span>
+        <button type="button" [attr.aria-label]="t().prevWork" [disabled]="cur() <= 0" (click)="select(cur() - 1)">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M17 10H4m5-5-5 5 5 5" /></svg>
+        </button>
+        <button type="button" [attr.aria-label]="t().nextWork" [disabled]="cur() >= c().projects.length - 1" (click)="select(cur() + 1)">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5" /></svg>
+        </button>
+      </div>
+      <div class="plac">
+        <div class="mono">{{ t().no }} {{ nn(cur()) }} · {{ kindLabel[work().category].toUpperCase() }}</div>
+        <h3>{{ work().title }}</h3>
+        <p>{{ work().description }}</p>
+        <div class="stk">{{ t().medium }} · {{ work().tags.join(' · ') }}</div>
+        @if (work().repos; as repos) {
+          <div class="stk repos">
+            {{ t().code }} ·
+            @for (r of repos; track r.url) {
+              <a [href]="r.url" target="_blank" rel="noopener" [attr.aria-label]="t().repo + ' ' + r.label">{{ r.label }} ↗</a>
+            }
+          </div>
+        }
+        <div class="acts">
+          @if (work().demo; as demo) {
+            <a class="solid" [href]="demo" target="_blank" rel="noopener">{{ t().demo }} ↗</a>
+          }
+          @if (work().github; as gh) {
+            <a [href]="gh" target="_blank" rel="noopener">{{ t().repo }} ↗</a>
+          }
+        </div>
+      </div>
+      <div class="chips" role="group" [attr.aria-label]="t().worksLabel">
+        @for (p of c().projects; track $index; let i = $index) {
+          <button type="button" [attr.aria-pressed]="cur() === i" (click)="select(i)">{{ p.title }}</button>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="ch" id="ch-4">
+    <div class="panel">
+      <div class="mono">{{ t().no }} {{ nn(c().projects.length) }} · {{ t().nextPrint }}</div>
+      <h2>{{ t().chapters[4] }}</h2>
+      <p>{{ t().pitch }}</p>
+      <p class="mail"><a [href]="'mailto:' + c().profile.email">{{ c().profile.email }}</a></p>
+      <p>
+        <a [href]="c().profile.github" target="_blank" rel="noopener">GitHub</a> ·
+        <a [href]="c().profile.githubAcademic" target="_blank" rel="noopener">{{ t().githubAcademic }}</a> ·
+        <a [href]="c().profile.linkedin" target="_blank" rel="noopener">LinkedIn</a> ·
+        <a [href]="t().cvFile" download>CV (PDF)</a>
+      </p>
+    </div>
+  </section>
+</main>
+<p class="foot">© 2026 {{ c().profile.name }}</p>

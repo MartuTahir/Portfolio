@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-11T00:00:00Z",
+  "title": "Design System: Martina Tahir Portfolio (Revelado)",
+  "extensions": {
+    "colorMeta": {
+      "darkroom": { "role": "neutral", "displayName": "Darkroom", "canonical": "#0b0b0d", "tonalRamp": ["#0b0b0d", "#1a1819", "#26262a", "#2c2c31", "#55555c", "#a1a1a8", "#ededee", "#f5f5f4"] },
+      "safelight-vermilion": { "role": "primary", "displayName": "Safelight Vermilion", "canonical": "#ff4d2e", "tonalRamp": ["#3d0f07", "#6b1a0e", "#9a2714", "#c8321a", "#ff4d2e", "#ff7a63", "#ffa89a", "#ffd6cf"] },
+      "vermilion-day": { "role": "primary", "displayName": "Day Vermilion", "canonical": "#c8321a" },
+      "silver": { "role": "neutral", "displayName": "Silver", "canonical": "#a1a1a8" },
+      "card-stock": { "role": "neutral", "displayName": "Card Stock", "canonical": "#ededee" },
+      "gallery-white": { "role": "neutral", "displayName": "Gallery White", "canonical": "#ffffff" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Hero name only, Bricolage Grotesque 300." },
+      "headline": { "displayName": "Headline", "purpose": "Panel h2, Bricolage Grotesque 300." },
+      "title": { "displayName": "Title", "purpose": "Placard project name, Bricolage Grotesque 500." },
+      "body": { "displayName": "Body", "purpose": "Panel paragraphs, Hanken Grotesk." },
+      "label": { "displayName": "Label", "purpose": "Counters, technique, chapter nav, scene labels, Chivo Mono." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "rule-develop", "value": "border-color 0.6s", "purpose": "Panel top rule turns vermilion when a stage is lit." },
+      { "name": "camera-follow", "value": "exponential, rate 3 (20 reduced motion)", "purpose": "Camera position and look-at smoothing." },
+      { "name": "print-develop", "value": "opacity +0.7/s in, -1.4/s out", "purpose": "Career prints reveal when the camera reaches them." },
+      { "name": "spot-ease", "value": "exponential, rate 4", "purpose": "Spotlights brighten at the current work." }
+    ],
+    "breakpoints": [
+      { "name": "phone", "value": "760px" },
+      { "name": "desktop-offset", "value": "900px" }
+    ],
+    "scene": {
+      "colorManagement": false,
+      "outputColorSpace": "LinearSRGBColorSpace",
+      "lightScale": "x PI",
+      "punctualDecay": 0.3,
+      "pixelRatioCap": 1.75,
+      "fov": { "desktop": 50, "phone": "about 44 deg across, max 80" },
+      "viewOffset": { "desktop": "x -17% of width (above 900px)", "phone": "y 20% of height (760px and below)" }
+    }
+  },
+  "components": [
+    {
+      "name": "Solid Button",
+      "kind": "button",
+      "refersTo": "button-solid",
+      "description": "Primary action, vermilion fill.",
+      "html": "<button class=\"ds-btn ds-solid\">Ver revelados →</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid #2c2c31;border-radius:4px;background:rgba(11,11,13,.82);color:#f5f5f4;font:500 15px 'Hanken Grotesk',sans-serif;cursor:pointer}.ds-solid{background:#ff4d2e;border-color:#ff4d2e;color:#0b0b0d}.ds-btn:focus-visible{outline:2px solid #ff4d2e;outline-offset:3px}"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Story panel with ink top rule over the scene.",
+      "html": "<div class=\"ds-panel\"><div class=\"ds-mono\">ETAPA 1 DE 5</div><h2>Exponer</h2><p>Body copy in silver.</p></div>",
+      "css": ".ds-panel{width:min(450px,100%);padding:26px 26px 22px;background:rgba(11,11,13,.84);border:1px solid #2c2c31;border-top:2px solid #f5f5f4;border-radius:4px;color:#a1a1a8;font:16px/1.55 'Hanken Grotesk',sans-serif}.ds-panel h2{margin:8px 0 12px;font:300 40px/.98 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em;color:#f5f5f4}.ds-mono{font:12px 'Chivo Mono',monospace;letter-spacing:.02em}"
+    },
+    {
+      "name": "Placard",
+      "kind": "card",
+      "refersTo": "placard",
+      "description": "Printed card stock describing the current work.",
+      "html": "<div class=\"ds-plac\"><div class=\"ds-pm\">N.º 01 · WEB</div><h3>Project</h3><p>Description.</p><a class=\"ds-pa ds-ps\" href=\"#\">Ver demo ↗</a></div>",
+      "css": ".ds-plac{padding:14px 16px 16px;background:#ededee;color:#0b0b0d;border-radius:2px;font-family:'Hanken Grotesk',sans-serif}.ds-pm{font:12px 'Chivo Mono',monospace;color:#55555c}.ds-plac h3{margin:4px 0 6px;font:500 24px/1.1 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em}.ds-plac p{margin:0 0 8px;color:#2c2c31;font-size:15px}.ds-pa{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid #0b0b0d;border-radius:4px;font-weight:500;text-decoration:none;color:#0b0b0d}.ds-ps{background:#0b0b0d;color:#ff4d2e}"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Work selector; pressed state turns vermilion.",
+      "html": "<button class=\"ds-chip\" aria-pressed=\"true\">Project</button>",
+      "css": ".ds-chip{min-height:36px;padding:0 10px;border:1px solid #2c2c31;border-radius:4px;background:transparent;color:#f5f5f4;font:14px 'Hanken Grotesk',sans-serif}.ds-chip[aria-pressed='true']{border-color:#ff4d2e;color:#ff4d2e}"
+    },
+    {
+      "name": "Chapter Nav Item",
+      "kind": "nav",
+      "refersTo": "scene-label",
+      "description": "Mono chapter step with vermilion underline when current.",
+      "html": "<button class=\"ds-chap\" aria-current=\"step\">Revelado</button>",
+      "css": ".ds-chap{min-height:40px;padding:0 10px;border:0;border-bottom:2px solid transparent;background:none;color:#a1a1a8;font:12px 'Chivo Mono',monospace}.ds-chap[aria-current='step']{color:#f5f5f4;border-color:#ff4d2e}"
+    },
+    {
+      "name": "Scene Label",
+      "kind": "custom",
+      "refersTo": "scene-label",
+      "description": "HTML label projected over a work in the 3D gallery.",
+      "html": "<button class=\"ds-lb\">Project</button>",
+      "css": ".ds-lb{padding:4px 9px;border:1px solid #2c2c31;border-radius:2px;background:rgba(11,11,13,.82);color:#f5f5f4;font:12px 'Chivo Mono',monospace;white-space:nowrap}.ds-lb:hover,.ds-lb:focus-visible{border-color:#ff4d2e;color:#ff4d2e}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Darkroom Contact Sheet",
+    "overview": "A career told as a photographic development. The page is a fixed Three.js world (a safelit darkroom, a drying line of five prints, a corridor gallery of eight works) with story panels floating over it. Dark is the primary light; light is a white gallery by day.",
+    "keyCharacteristics": [
+      "Scene first, text second: fixed full-bleed canvas, panels 450px max.",
+      "One accent (vermilion), for state and action only.",
+      "Light display weight (300) against mono captions.",
+      "Flat surfaces, hairline borders, 4px corners.",
+      "Placards are printed card stock in both lights."
+    ],
+    "rules": [
+      { "name": "The One Lamp Rule", "body": "Vermilion marks state (developed, selected, focused, primary action) and nothing else.", "section": "colors" },
+      { "name": "The Printed Stock Rule", "body": "Placards and in-scene labels are card stock with near-black ink in both lights.", "section": "colors" },
+      { "name": "The Exposure Note Rule", "body": "Mono is for counts, dates, technique and tags; sentences never go in mono.", "section": "typography" },
+      { "name": "The Light Display Rule", "body": "Display and headline stay at weight 300.", "section": "typography" },
+      { "name": "The Lit-By-The-World Rule", "body": "Light and shadow belong to the 3D scene; UI chrome stays flat.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do keep the accent to state and primary action.",
+      "Do put every color through light-dark() custom properties.",
+      "Do keep the r128 calibration when adding lights or materials.",
+      "Do honour prefers-reduced-motion.",
+      "Do keep flat mode complete."
+    ],
+    "donts": [
+      "Don't add neon, glow or grid treatments to the UI layer.",
+      "Don't add box-shadows to panels, buttons or chips.",
+      "Don't use weights above 300 for display or headline type.",
+      "Don't invent photography, metrics or testimonials.",
+      "Don't switch the 3D renderer to physical lighting defaults without re-tuning."
+    ]
+  }
+}
