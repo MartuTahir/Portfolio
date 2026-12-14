@@ -43,6 +43,7 @@
         <button type="button" class="btn solid" (click)="go(3)">{{ t().seeProjects }}</button>
         <button type="button" class="btn" (click)="go(1)">{{ t().myProcess }}</button>
       </div>
+      <a class="cv" [href]="t().cvFile" download>{{ t().cv }} ↓</a>
     </div>
   </section>
 
@@ -134,7 +135,8 @@
       <p>
         <a [href]="c().profile.github" target="_blank" rel="noopener">GitHub</a> ·
         <a [href]="c().profile.githubAcademic" target="_blank" rel="noopener">{{ t().githubAcademic }}</a> ·
-        <a [href]="c().profile.linkedin" target="_blank" rel="noopener">LinkedIn</a>
+        <a [href]="c().profile.linkedin" target="_blank" rel="noopener">LinkedIn</a> ·
+        <a [href]="t().cvFile" download>CV (PDF)</a>
       </p>
     </div>
   </section>

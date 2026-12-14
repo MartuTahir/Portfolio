@@ -101,6 +101,7 @@ main { position: relative; z-index: 10; pointer-events: none; }
   p b { color: var(--ink); font-weight: 500; }
 }
 .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.cv { display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; font: 13px 'Chivo Mono', monospace; color: var(--ink); text-underline-offset: 4px; &:hover { color: var(--acc); } }
 #ch-1 { display: block; padding: 0; }
 #ch-2 { flex-direction: column; align-items: flex-start; justify-content: center; gap: 24px; }
 /* Skills as a contact sheet: one frame per group, numbered like film, tags instead of comma lists. */
