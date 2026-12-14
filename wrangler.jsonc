@@ -1,0 +1,9 @@
+// Cloudflare Workers static site: serve the Angular build, falling back to index.html for unknown paths.
+{
+  "name": "portfolio",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist/portfolio/browser",
+    "not_found_handling": "single-page-application"
+  }
+}
