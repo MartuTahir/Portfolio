@@ -1,4 +1,4 @@
-import { kindLabel, projects, revisions, skills } from './portfolio.data';
+import { content, kindLabel, projects, revisions, skills } from './portfolio.data';
 
 describe('portfolio data', () => {
   it('has five development stages, one print each on the drying line', () => {
@@ -18,5 +18,21 @@ describe('portfolio data', () => {
     expect(skills.map((s) => s.group)).toEqual([
       'Backend', 'Frontend', 'Lenguajes', 'Datos y mensajería', 'Seguridad y resiliencia', 'Herramientas',
     ]);
+  });
+});
+
+describe('english content', () => {
+  it('translates every entry and keeps links and media from the spanish one', () => {
+    const { es, en } = content;
+    expect(en.projects.length).toBe(es.projects.length);
+    expect(en.revisions.length).toBe(es.revisions.length);
+    en.projects.forEach((p, i) => {
+      const o = es.projects[i];
+      expect([p.github, p.demo, p.shot, p.video]).toEqual([o.github, o.demo, o.shot, o.video]);
+      expect(p.repos?.map((r) => r.url)).toEqual(o.repos?.map((r) => r.url));
+      expect(p.short.length).toBeLessThanOrEqual(20);
+    });
+    expect(en.revisions.map((r) => r.period)).toEqual(es.revisions.map((r) => r.period));
+    expect(en.skills.map((s) => s.group)).toEqual(['Backend', 'Frontend', 'Languages', 'Data & messaging', 'Security & resilience', 'Tools']);
   });
 });

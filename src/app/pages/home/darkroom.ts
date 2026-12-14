@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Project, Revision } from '../../data/portfolio.data';
+import type { Ui } from '../../data/i18n';
 
 // The scene was tuned on three r128 (legacy lights, no colour management).
 // Turning management off and scaling lights keeps that exact look on current three.
@@ -55,6 +56,7 @@ export function createDarkroom(
   revisions: Revision[],
   projects: Project[],
   hooks: DarkroomHooks,
+  words: Ui,
 ): Darkroom | null {
   let renderer: THREE.WebGLRenderer;
   try {
@@ -221,9 +223,9 @@ export function createDarkroom(
     });
     plane(0.9, 0.2, std({ map: t, roughness: 0.9 }), x, 1.015, 1.12, 0, -H);
   };
-  tag('REVELADOR', -3.9);
-  tag('PARO', -1.4);
-  tag('FIJADOR', 1.1);
+  tag(words.developer, -3.9);
+  tag(words.stop, -1.4);
+  tag(words.fixer, 1.1);
 
   /* drying line along the right wall: one print per career stage */
   const R_T = ['#e4e4e6', '#c4c4c9', '#8e8e95', '#55555c', '#1c1c1f'];
@@ -251,7 +253,7 @@ export function createDarkroom(
       c.globalAlpha = 1;
       c.font = `17px ${FM}`;
       c.fillStyle = k === last ? '#c8321a' : '#55555c';
-      c.fillText(r.period.toUpperCase() + (k === last ? ' · RECIÉN REVELADO' : ''), x, y + ih + 40);
+      c.fillText(r.period.toUpperCase() + (k === last ? ` · ${words.justDeveloped}` : ''), x, y + ih + 40);
       c.fillStyle = '#111113';
       fit(c, r.short, iw, 40, 500, FD);
       c.fillText(r.short, x, y + ih + 88);
@@ -335,7 +337,7 @@ export function createDarkroom(
       c.fillRect(0, 0, w, 120);
       c.fillStyle = '#55555c';
       c.font = `18px ${FM}`;
-      c.fillText(`N.º ${nn(k)}`, 18, 36);
+      c.fillText(`${words.no} ${nn(k)}`, 18, 36);
       c.fillStyle = '#0b0b0d';
       fit(c, p.title, w - 36, 30, 500, FD);
       c.fillText(p.title, 18, 84);
@@ -356,10 +358,10 @@ export function createDarkroom(
     c.fillRect(0, 0, w, h);
     c.fillStyle = '#a1a1a8';
     c.font = `26px ${FM}`;
-    c.fillText(`N.º ${nn(projects.length)} · PRÓXIMO REVELADO`, 60, 90);
+    c.fillText(`${words.no} ${nn(projects.length)} · ${words.nextPrint}`, 60, 90);
     c.fillStyle = '#ff4d2e';
     c.font = `300 150px ${FD}`;
-    c.fillText('Tu equipo', 54, 380);
+    c.fillText(words.yourTeam, 54, 380);
     c.fillStyle = '#ededee';
     c.font = `26px ${FM}`;
     c.fillText('tahirmartinanicole@gmail.com', 60, h - 70);
@@ -404,15 +406,15 @@ export function createDarkroom(
   /* theme: safelight darkroom (dark) / white gallery (light) */
   const SAFE1 = punctual(2.4, 10, 40), SAFE2 = punctual(2, 10, 34);
   const setTheme = (dark: boolean) => {
-    const bg = dark ? 0x0b0b0d : 0xf2f1ee;
+    const bg = dark ? 0x0b0b0d : 0xd9d4cb;
     renderer.setClearColor(bg, 1);
     fog.color.set(bg);
-    fog.near = dark ? 18 : 30;
-    fog.far = dark ? 80 : 130;
-    roomWall.color.set(dark ? 0x1a1819 : 0xe8e5e0);
-    galWall.color.set(dark ? 0x26262a : 0xf7f6f3);
-    floorMat.color.set(dark ? 0x1a1a1d : 0xcbbfae);
-    ceilMat.color.set(dark ? 0x0d0d0f : 0xf0efec);
+    fog.near = dark ? 18 : 26;
+    fog.far = dark ? 80 : 110;
+    roomWall.color.set(dark ? 0x1a1819 : 0xcdc6bb);
+    galWall.color.set(dark ? 0x26262a : 0xe2ddd4);
+    floorMat.color.set(dark ? 0x1a1a1d : 0x7d7166);
+    ceilMat.color.set(dark ? 0x0d0d0f : 0xd2ccc3);
     const sc = dark ? 0xff3a1c : 0xfff2e2;
     safe1.color.set(sc);
     safe2.color.set(sc);
@@ -421,9 +423,9 @@ export function createDarkroom(
     safeMat.color.set(dark ? 0xff4d2e : 0xf2ebe2);
     glows.forEach((m) => (m.opacity = dark ? 0.55 : 0));
     hemi.color.set(dark ? 0x8a6a62 : 0xffffff);
-    hemi.groundColor.set(dark ? 0x1a1212 : 0x9a948c);
-    hemi.intensity = (dark ? 0.5 : 0.95) * LEGACY;
-    amb.intensity = (dark ? 0.18 : 0.3) * LEGACY;
+    hemi.groundColor.set(dark ? 0x1a1212 : 0x6e665c);
+    hemi.intensity = (dark ? 0.5 : 0.7) * LEGACY;
+    amb.intensity = (dark ? 0.18 : 0.2) * LEGACY;
     [...works.map((w) => w.spot), endSpot].forEach((s) => s.color.set(dark ? 0xffdcc0 : 0xffffff));
   };
   setTheme(story.dark);
@@ -525,7 +527,7 @@ export function createDarkroom(
       if (!reduce) p.g.rotation.z = TILT[i] + Math.sin(T * 0.8 + i) * 0.006;
     });
     /* spotlights: dim until you stand in front of the work */
-    const sala = story.u >= 2.5, light = story.dark ? 1 : 0.7;
+    const sala = story.u >= 2.5, light = story.dark ? 1 : 0.85;
     works.forEach((w, i) => {
       const near = sala && Math.abs(ZW(i) - gz) < 7;
       const tI = !sala ? 0 : (i === story.cur && inSala() ? 2.4 : near ? 1.8 : 1.3) * light * SPOT;

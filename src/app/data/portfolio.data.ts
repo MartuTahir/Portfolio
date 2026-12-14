@@ -211,3 +211,128 @@ export const softSkills = [
 ];
 
 export const languages = 'Español nativo · Inglés intermedio';
+
+/* English: text overrides by position. Links, media and tags stay shared with the Spanish entries. */
+const profileEn = {
+  role: 'Junior full-stack developer',
+  summary:
+    "I work with Java, Spring Boot, .NET and Angular. I've finished the coursework for the University Technical Degree in Programming at UTN FRC and only my thesis is left to graduate. I use AI agents and coding standards to automate processes, and I'm looking to join a multidisciplinary team where I can keep growing.",
+};
+
+const projectsEn: (Pick<Project, 'title' | 'short' | 'description'> & Partial<Pick<Project, 'tags'>> & { repoLabels?: string[] })[] = [
+  {
+    title: 'AulaQuest',
+    short: 'AulaQuest',
+    description:
+      'Gamified learning platform, the UTN FRC capstone project: 110 students across 12 microservice teams. I built the users service (roles, two-factor auth, tokens, outbox over Kafka) and the API gateway (JWT with JWKS, rate limiting, circuit breakers), and led the UX/UI team in Angular.',
+    repoLabels: ['Frontend', 'Users', 'API gateway', 'Docker Compose'],
+  },
+  {
+    title: 'Pokémon TCG',
+    short: 'Pokémon TCG',
+    description:
+      'Two-player card game played in real time over WebSockets. Rules engine isolated in the backend (deck validation, damage, status effects, turns and win conditions), cards from pokemontcg.io with a local cache, and tests with JUnit, Mockito and Playwright. Capstone for Programming III (UTN FRC).',
+  },
+  {
+    title: 'Cinema management system',
+    short: 'Cinema',
+    description:
+      'REST API in .NET for managing products and tickets, with CRUD endpoints and SQL Server integration. Layered architecture and design patterns.',
+  },
+  {
+    title: 'Order management',
+    short: 'Orders',
+    description:
+      'REST API in .NET for products, orders, cart and a real-time order queue, with MongoDB and Redis. Layered architecture and design patterns.',
+  },
+  {
+    title: 'Chat Bot AI',
+    short: 'Chat Bot AI',
+    description: 'Chat bot for conversation and questions, with AI integration for automatic answers.',
+  },
+  {
+    title: 'Burger shop e-commerce',
+    short: 'E-commerce',
+    description: 'Online store with catalog, cart and simulated checkout. Firebase for authentication and data.',
+    tags: ['React', 'REST API', 'CSS', 'Firebase'],
+  },
+  {
+    title: 'Weather App',
+    short: 'Weather App',
+    description: 'Weather dashboard with an extended forecast for the location you choose.',
+  },
+];
+
+const revisionsEn: Omit<Revision, 'period'>[] = [
+  {
+    title: 'Technical degree in Computing',
+    place: 'E.S.E.T.P n° 760 “Guardacostas Río Iguazú”',
+    change: 'Technical secondary education in computing, in Comodoro Rivadavia.',
+    stage: 'EXPOSE',
+    short: 'Computing Technician',
+    sub: 'E.S.E.T.P n° 760',
+  },
+  {
+    title: 'FrontEnd Development React Flex',
+    place: 'Coderhouse',
+    change: 'JavaScript, HTML/CSS and first steps in React.',
+    stage: 'DEVELOP',
+    short: 'Coderhouse',
+    sub: 'Frontend React Flex',
+  },
+  {
+    title: 'Competitive robotics and first internship',
+    place: 'Robotics Club · Electrotics',
+    change:
+      'Led a team planning and building competitive robotics projects. Internship installing and maintaining software and hardware.',
+    stage: 'DEVELOP',
+    short: 'Robotics & internship',
+    sub: 'Robotics Club · Electrotics',
+  },
+  {
+    title: 'University Technical Degree in Programming',
+    place: 'UTN FRC',
+    change: 'Coursework completed; only my thesis is left to graduate.',
+    stage: 'FIX',
+    short: 'UTN FRC',
+    sub: 'Programming degree',
+  },
+  {
+    title: 'Leading, not just coding',
+    place: 'UTN FRC · AulaQuest',
+    change:
+      'I helped coordinate my development team and led the UX/UI team: ran the dailies and Scrum ceremonies, planned sprints, assigned tasks, reviewed PRs and was the link with other teams.',
+    stage: 'TODAY',
+    short: 'Capstone project',
+    sub: 'Leadership and UX/UI',
+  },
+];
+
+const skillsEn: SkillGroup[] = [
+  { group: 'Backend', items: ['Java', 'Spring Boot', '.NET Core', '.NET Framework', 'REST APIs', 'Microservices', 'Eureka'] },
+  { group: 'Frontend', items: skills[1].items },
+  { group: 'Languages', items: skills[2].items },
+  { group: 'Data & messaging', items: skills[3].items },
+  {
+    group: 'Security & resilience',
+    items: ['JWT/JWKS', 'OAuth (GitHub)', 'Two-factor auth', 'Rate limiting', 'Circuit breakers', 'Outbox pattern', 'OpenAPI'],
+  },
+  { group: 'Tools', items: ['Git', 'GitHub', 'AI (MCPs, skills, agents)'] },
+];
+
+const es = { profile, projects, revisions, skills, softSkills, languages };
+
+const en: typeof es = {
+  profile: { ...profile, ...profileEn },
+  projects: projects.map((p, i) => {
+    const { repoLabels, ...text } = projectsEn[i];
+    return { ...p, ...text, repos: p.repos?.map((r, k) => ({ ...r, label: repoLabels?.[k] ?? r.label })) };
+  }),
+  revisions: revisions.map((r, i) => ({ ...r, ...revisionsEn[i] })),
+  skills: skillsEn,
+  softSkills: ['Leadership', 'Teamwork', 'Analytical thinking', 'Proactivity', 'Communication', 'Problem solving'],
+  languages: 'Spanish (native) · English (intermediate)',
+};
+
+export type Content = typeof es;
+export const content: Record<'es' | 'en', Content> = { es, en };

@@ -1,20 +1,24 @@
 /* VOICE a career told as a photographic development, patient and precise, never a gimmick
    PICTURE a fixed Three.js world behind the story: safelight darkroom, drying line, walkable gallery
-   COLOUR darkroom #0b0b0d, ink #f5f5f4, silver #a1a1a8, vermilion #ff4d2e (#c8321a by day); white gallery by day
+   COLOUR darkroom #0b0b0d, ink #f5f5f4, silver #a1a1a8, vermilion #ff4d2e (#c8321a by day); warm stone gallery by day (#e4e0d8, prints #faf8f4)
    TYPE Bricolage Grotesque light for display, Hanken Grotesk for reading, Chivo Mono for exposure notes
    LAYOUT desktop: story panels left, scene framed right via view offset; phone: scene full, panels docked low */
 :root {
   color-scheme: dark;
-  --bg: light-dark(#ffffff, #0b0b0d);
+  --bg: light-dark(#e4e0d8, #0b0b0d);
   --ink: light-dark(#111113, #f5f5f4);
-  --mut: light-dark(#55555c, #a1a1a8);
-  --line: light-dark(#dadadd, #2c2c31);
+  --mut: light-dark(#4a4640, #a1a1a8);
+  --line: light-dark(#c4bdb1, #2c2c31);
   --acc: light-dark(#c8321a, #ff4d2e);
   --acc-ink: light-dark(#ffffff, #0b0b0d);
-  --panel: light-dark(rgba(255, 255, 255, 0.9), rgba(11, 11, 13, 0.84));
-  --lbg: light-dark(rgba(255, 255, 255, 0.9), rgba(11, 11, 13, 0.82));
+  --panel: light-dark(rgba(250, 248, 244, 0.96), rgba(11, 11, 13, 0.84));
+  --lbg: light-dark(rgba(250, 248, 244, 0.94), rgba(11, 11, 13, 0.82));
 }
-:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='light'] {
+  color-scheme: light;
+  /* By day the panels are prints on a gallery wall: a soft cast shadow lifts them off the scene. */
+  .panel, .btn { box-shadow: 0 1px 2px rgba(40, 30, 20, 0.08), 0 14px 36px -14px rgba(40, 30, 20, 0.35); }
+}
 :root[data-theme='dark'] { color-scheme: dark; }
 * { box-sizing: border-box; min-width: 0; }
 body {
@@ -27,7 +31,8 @@ body {
 button { font: inherit; color: inherit; cursor: pointer; }
 a { color: inherit; }
 :focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
-html { scroll-padding-top: 96px; }
+/* No scroll anchoring: a placard changing height must not nudge the gallery out of place. */
+html { scroll-padding-top: 96px; overflow-anchor: none; }
 main:focus { outline: none; }
 .skip-link {
   position: fixed; left: 16px; top: -100px; z-index: 30;
@@ -56,6 +61,19 @@ main:focus { outline: none; }
   }
 }
 .tools { display: flex; gap: 8px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Language switch: two letters, the current one inked. */
+.lang {
+  display: flex; border: 1px solid var(--line); border-radius: 4px; background: var(--lbg);
+  button {
+    min-width: 44px; min-height: 42px; padding: 0 10px; border: 0; background: none; cursor: pointer;
+    font: 12px 'Chivo Mono', monospace; color: var(--mut);
+    &[aria-pressed='true'] { color: var(--ink); box-shadow: inset 0 -2px var(--acc); }
+    &:hover { color: var(--ink); }
+  }
+}
+/* Phone chapter menu: the toggle names where you are; the list opens under the header. */
+.chap-toggle, .chap .n { display: none; }
 .btn {
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px;
   border: 1px solid var(--line); border-radius: 4px; background: var(--lbg);
@@ -112,6 +130,15 @@ main { position: relative; z-index: 10; pointer-events: none; }
   .code { color: var(--acc); }
 }
 /* The gallery is a stop, not a scroll: one screen, works change with the arrows. */
+/* First-screen cue: the hero looks complete, so say there's more below. */
+.cue {
+  position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 6; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--ink);
+  i { width: 1px; height: 36px; background: linear-gradient(var(--acc) 0 40%, transparent 0) 0 -36px / 1px 72px no-repeat, var(--line); animation: cue 2.2s ease-in-out infinite; }
+  .touch { display: none; }
+}
+@keyframes cue { to { background-position: 0 36px; } }
+@media (hover: none) { .cue .desk { display: none; } .cue .touch { display: inline; } }
 #ch-3 { min-height: 100svh; }
 #ch-3 .panel { max-height: calc(100svh - 120px); overflow-y: auto; }
 /* Short screens: the arrows and the labels on the works already do what the chips do. */
@@ -167,8 +194,6 @@ body.flat {
   main { padding-top: 64px; }
 }
 @media (max-width: 760px) {
-  .chap { order: 3; width: 100%; margin: 0; overflow-x: auto; scrollbar-width: none; }
-  .chap button { flex: none; }
   .ch, .stage { align-items: flex-end; padding-bottom: 20px; }
   #ch-2 { align-items: stretch; justify-content: flex-end; }
   .ch { padding-top: 150px; }
@@ -178,8 +203,30 @@ body.flat {
   #ch-3 .panel { max-height: none; overflow: visible; }
   #ch-3 .chips { display: none; }
   .lbls { display: none; }
-  .tools .btn.solid { display: none; }
+  .bar { gap: 8px 12px; }
+  .tools { margin-left: auto; }
+  .theme { width: 44px; padding: 0; justify-content: center; }
+  .theme span { display: none; }
+  .cue { display: none; } /* the hero panel docks low on phones; swiping is the first thing anyone does there */
+  .chap-toggle {
+    order: 3; width: 100%; display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 12px;
+    border: 1px solid var(--line); border-radius: 4px; background: var(--lbg); color: var(--ink); cursor: pointer;
+    b { color: var(--acc); font-weight: 400; }
+  }
+  .chap {
+    display: none; order: 4; width: 100%; margin: 0; flex-direction: column;
+    border: 1px solid var(--line); border-radius: 4px; background: var(--panel);
+  }
+  .bar.open .chap { display: flex; }
+  .chap button {
+    display: flex; gap: 14px; align-items: center; min-height: 48px; padding: 0 14px; text-align: left;
+    border-bottom: 1px solid var(--line); font-size: 14px;
+    &:last-child { border-bottom: 0; }
+    &[aria-current='step'] { color: var(--acc); border-color: var(--line); }
+  }
+  .chap .n { display: inline; color: var(--mut); }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
+  .cue i { animation: none; background-position: 0 0; }
 }
